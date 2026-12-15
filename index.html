@@ -440,6 +440,39 @@ body[data-bg="sky"] { background-color: #0b1b36; background-image: linear-gradie
 .btn:disabled { opacity: .45; pointer-events: none; }
 .au-imp { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; } .au-imp .btn { cursor: pointer; }
 
+.linkbtn { background: none; border: 0; color: var(--accent); font: 600 .85rem var(--font); cursor: pointer; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+
+/* друзья */
+.fr-box { margin: 18px 0; } .fr-add { display: flex; gap: 8px; margin-bottom: 6px; } .fr-add .kp-in { flex: 1; }
+.fr-h { margin: 12px 0 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.fr-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin: 4px 0; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
+.fr-av { position: relative; display: inline-flex; } .fr-av .dot { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: #6b7390; border: 2px solid #121a30; } .fr-av .dot.on { background: #4cd27a; }
+.fr-n { flex: 1; min-width: 0; display: flex; flex-direction: column; } .fr-n b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-b { display: flex; gap: 6px; }
+
+body.fr-req .nav a[data-s="friends"] .dotn { display: block; }
+#s-friends .fr-box > .sec:first-child { display: none; }
+
+.seg.wrap { flex-wrap: wrap; } .confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+
+/* свои стрелки и круги */
+.draws { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+.dbtn { position: absolute; right: 6px; top: 6px; z-index: 14; width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(255,255,255,.28); background: rgba(10, 14, 28, .55); color: #fff; font-size: 16px; line-height: 1; opacity: .55; cursor: pointer; backdrop-filter: blur(4px); }
+.dbtn:hover, .dbtn.on { opacity: 1; } .dbtn.on { background: var(--accent); color: #1a1205; }
+.dpal { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 14; display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 14px; background: rgba(10, 14, 28, .82); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(6px); max-width: 96%; }
+.dpal[hidden] { display: none; }
+.dpal .dc { width: 24px; height: 24px; border-radius: 50%; background: var(--c); border: 2px solid rgba(255,255,255,.35); padding: 0; cursor: pointer; flex: none; } .dpal .dc.on { border-color: #fff; box-shadow: 0 0 0 2px var(--c); transform: scale(1.1); }
+.dpal .dx { font-size: 15px; padding: 0 2px; cursor: pointer; }
+.reacts { display: inline-flex; gap: 4px; }
+.rx { border: 1px solid var(--line, rgba(255,255,255,.18)); background: transparent; border-radius: 10px; padding: 4px 8px; font-size: 16px; cursor: pointer; }
+.rxfly { position: absolute; left: 50%; bottom: 30%; font-size: 56px; z-index: 30; pointer-events: none; animation: rxup 1.6s ease-out forwards; transform: translateX(-50%); }
+.rxfly.me { left: 70%; } .rxfly:not(.me) { left: 30%; }
+@keyframes rxup { from { opacity: 1; transform: translate(-50%, 0) scale(.6); } 20% { transform: translate(-50%, -20px) scale(1.2); } to { opacity: 0; transform: translate(-50%, -140px) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .rxfly { animation-duration: 0s; } }
+.lb { margin-top: 18px; } .lb-tabs { display: flex; gap: 6px; margin: 8px 0; }
+.lb-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; } .lb-row.me { background: rgba(255,255,255,.08); outline: 1px solid var(--accent); }
+.lb-row b.pos { width: 28px; text-align: right; opacity: .7; } .lb-row .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lb-row .rt { font-variant-numeric: tabular-nums; font-weight: 700; }
+
 </style>
 
 <div class="app">
@@ -448,6 +481,7 @@ body[data-bg="sky"] { background-color: #0b1b36; background-image: linear-gradie
     <section id="s-play" class="screen"></section>
     <section id="s-analysis" class="screen"></section>
     <section id="s-openings" class="screen"></section>
+    <section id="s-friends" class="screen"></section>
     <section id="s-profile" class="screen"></section>
     <section id="s-look" class="screen"></section>
   </main>
@@ -2582,11 +2616,12 @@ const Store = (() => {
   };
 })();
 
+const DRAW_COLORS = ['#2ea043', '#e5484d', '#3b82f6', '#f5b301', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#ffffff'];
 const DEFAULTS = {
   settings: {
     board: 'classic', pieces: 'neko', frame: 'thin', bg: 'space', hl: 'sun', ver: 2,
     coords: true, sound: true, legal: true, premove: true, autoQueen: false,
-    anim: 'normal', rounded: false, pscale: 100,
+    anim: 'normal', rounded: false, pscale: 100, sfx: 'wood', confetti: true,
     play: { mode: 'blitz', tc: [180, 2], color: 'w', bot: 'auto', elo: 1600, coach: false, rated: true },
   },
   profile: {
@@ -2679,21 +2714,43 @@ const Sound = (() => {
     f.type = 'lowpass'; f.frequency.value = 1800; g.gain.value = vol;
     s.buffer = b; s.connect(f).connect(g).connect(c.destination); s.start(c.currentTime + delay);
   }
+  // готовые наборы звуков (Lichess, Enigmahack, AGPLv3+): файлы sounds/<id>.json, грузятся один раз
+  const bufs = {}, loading = {};
+  async function loadPack(id) {
+    if (bufs[id]) return bufs[id]; if (loading[id]) return loading[id];
+    return loading[id] = (async () => {
+      try {
+        const c = get(); if (!c) return null;
+        const j = await (await fetch('sounds/' + id + '.json')).json(), out = {};
+        await Promise.all(Object.keys(j).map(async k => { try { const ab = await (await fetch(j[k])).arrayBuffer(); out[k] = await new Promise((res, rej) => c.decodeAudioData(ab, res, rej)); } catch (e) { } }));
+        return bufs[id] = out;
+      } catch (e) { return null; } finally { delete loading[id]; }
+    })();
+  }
+  function sample(b, kind, vol) { const c = get(); if (!c || !b || !b[kind]) return false; const s = c.createBufferSource(), g = c.createGain(); g.gain.value = vol; s.buffer = b[kind]; s.connect(g).connect(c.destination); s.start(); return true; }
+  function synth(kind) {
+    switch (kind) {
+      case 'move': tone(260, 120, 0.07, 0.5); noise(0.05, 0.25); break;
+      case 'capture': tone(200, 70, 0.11, 0.6); noise(0.1, 0.5); break;
+      case 'check': tone(520, 380, 0.09, 0.35, 'square'); tone(420, 300, 0.12, 0.3, 'square', 0.08); break;
+      case 'castle': tone(260, 120, 0.07, 0.5); tone(300, 140, 0.07, 0.5, 'triangle', 0.1); break;
+      case 'start': tone(392, 392, 0.12, 0.3, 'sine'); tone(523, 523, 0.18, 0.3, 'sine', 0.12); break;
+      case 'win': [523, 659, 784].forEach((f, i) => tone(f, f, 0.22, 0.3, 'sine', i * 0.11)); break;
+      case 'lose': [392, 330, 262].forEach((f, i) => tone(f, f * 0.98, 0.26, 0.3, 'sine', i * 0.13)); break;
+      case 'draw': tone(440, 440, 0.2, 0.28, 'sine'); tone(440, 440, 0.2, 0.28, 'sine', 0.18); break;
+      case 'tick': tone(880, 880, 0.04, 0.2, 'square'); break;
+      case 'react': tone(660, 880, 0.08, 0.25, 'sine'); break;
+    }
+  }
   return {
     unlock: get,
+    preload(id) { if (id && id !== 'wood') loadPack(id); },
     play(kind) {
       if (!S.settings.sound) return;
-      switch (kind) {
-        case 'move': tone(260, 120, 0.07, 0.5); noise(0.05, 0.25); break;
-        case 'capture': tone(200, 70, 0.11, 0.6); noise(0.1, 0.5); break;
-        case 'check': tone(520, 380, 0.09, 0.35, 'square'); tone(420, 300, 0.12, 0.3, 'square', 0.08); break;
-        case 'castle': tone(260, 120, 0.07, 0.5); tone(300, 140, 0.07, 0.5, 'triangle', 0.1); break;
-        case 'start': tone(392, 392, 0.12, 0.3, 'sine'); tone(523, 523, 0.18, 0.3, 'sine', 0.12); break;
-        case 'win': [523, 659, 784].forEach((f, i) => tone(f, f, 0.22, 0.3, 'sine', i * 0.11)); break;
-        case 'lose': [392, 330, 262].forEach((f, i) => tone(f, f * 0.98, 0.26, 0.3, 'sine', i * 0.13)); break;
-        case 'draw': tone(440, 440, 0.2, 0.28, 'sine'); tone(440, 440, 0.2, 0.28, 'sine', 0.18); break;
-        case 'tick': tone(880, 880, 0.04, 0.2, 'square'); break;
-      }
+      const id = S.settings.sfx || 'wood', k = kind === 'castle' ? 'move' : kind;
+      if (id !== 'wood' && bufs[id] && sample(bufs[id], k, k === 'win' || k === 'lose' || k === 'draw' ? 0.7 : 0.9)) return;
+      if (id !== 'wood' && !bufs[id]) loadPack(id);
+      synth(kind);
     },
   };
 })();
@@ -2768,72 +2825,139 @@ const Openings = (() => {
   return { list, name, bookMoves, byKey, inBook: fen => seen.has(fenKey(fen)) };
 })();
 
+/* ===== Конфетти за победу ===== */
+const Confetti = {
+  burst() {
+    if (!S.settings.confetti || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cv = document.createElement('canvas'); cv.className = 'confetti'; document.body.appendChild(cv);
+    const dpr = Math.min(2, devicePixelRatio || 1), W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr, g = cv.getContext('2d');
+    const cols = ['#e8b878', '#ff6b8b', '#6bd4ff', '#8dff9e', '#c59bff', '#fff176'];
+    const P = Array.from({ length: 140 }, () => ({ x: W * (.25 + Math.random() * .5), y: H * .35, vx: (Math.random() - .5) * 16 * dpr, vy: (-Math.random() * 15 - 4) * dpr, s: (4 + Math.random() * 6) * dpr, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[Math.floor(Math.random() * cols.length)] }));
+    let t0 = performance.now();
+    (function f(t) {
+      const dt = Math.min(2, (t - t0) / 16.7); t0 = t; g.clearRect(0, 0, W, H); let live = 0;
+      for (const p of P) { p.vy += .32 * dpr * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; if (p.y < H + 30) live++; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .6); g.restore(); }
+      if (live && performance.now() - (cv._t || (cv._t = performance.now())) < 4500) requestAnimationFrame(f); else cv.remove();
+    })(t0);
+  },
+};
+
+/* --- src/sb.js --- */
+/* ===== Supabase: общий сервер аккаунтов. Здесь только публичный адрес и публичный (publishable) ключ — они и должны быть в коде сайта.
+   Пароли хранит и проверяет сам Supabase (bcrypt); права на данные ограничены правилами базы (RLS, см. supabase-setup.sql). ===== */
+'use strict';
+
+const SB = (() => {
+  const URL_ = 'https://fngmrbbpgwkimkbhxxit.supabase.co', KEY = 'sb_publishable_xhHed-VH8IOaX9fTYTVGBQ_DI7guiMV', SK = 'chezz-sb';
+  let sess = null;
+  try { sess = JSON.parse(localStorage.getItem(SK)); } catch (e) { }
+  if (sess && (!sess.refresh_token || !sess.user)) sess = null;
+  const keep = () => { try { sess ? localStorage.setItem(SK, JSON.stringify(sess)) : localStorage.removeItem(SK); } catch (e) { } };
+  const setSession = j => { sess = j && j.access_token ? { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || (Math.floor(Date.now() / 1000) + (j.expires_in || 3600)), user: { id: j.user.id, email: j.user.email } } : null; keep(); return !!sess; };
+  let refreshing = null;
+  function refresh() {
+    if (!sess) return Promise.resolve(false);
+    if (refreshing) return refreshing;
+    return refreshing = (async () => {
+      try {
+        const r = await fetch(URL_ + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: sess.refresh_token }) });
+        if (r.status >= 400 && r.status < 500) { sess = null; keep(); return false; }   // токен недействителен: нужно войти заново
+        if (!r.ok) return false;
+        return setSession(await r.json());
+      } catch (e) { return false; } finally { refreshing = null; }
+    })();
+  }
+  async function token() {
+    if (!sess) return null;
+    if (sess.expires_at - Date.now() / 1000 < 60) await refresh();
+    return sess ? sess.access_token : null;
+  }
+  // универсальный запрос. o: {method, body, headers, anon, keepalive}
+  async function req(path, o = {}, again = true) {
+    const headers = { apikey: KEY, 'Content-Type': 'application/json', ...(o.headers || {}) };
+    if (!o.anon) { const t = await token(); if (t) headers.Authorization = 'Bearer ' + t; }
+    let r;
+    try { r = await fetch(URL_ + path, { method: o.method || 'GET', headers, body: o.body !== undefined ? JSON.stringify(o.body) : undefined, keepalive: !!o.keepalive }); }
+    catch (e) { return { ok: false, status: 0, net: true, data: null }; }
+    let data = null; try { const t = await r.text(); data = t ? JSON.parse(t) : null; } catch (e) { }
+    if (r.status === 401 && again && sess && !o.anon && await refresh()) return req(path, o, false);
+    return { ok: r.ok, status: r.status, data };
+  }
+  const q = s => encodeURIComponent(s);
+  return {
+    req, q, refresh, setSession,
+    session: () => sess, uid: () => sess ? sess.user.id : null, email: () => sess ? sess.user.email : null,
+    clear() { sess = null; keep(); },
+    get: (p) => req('/rest/v1/' + p),
+    post: (p, body, prefer) => req('/rest/v1/' + p, { method: 'POST', body, headers: { Prefer: prefer || 'return=minimal' } }),
+    upsert: (p, body) => req('/rest/v1/' + p, { method: 'POST', body, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }),
+    patch: (p, body) => req('/rest/v1/' + p, { method: 'PATCH', body, headers: { Prefer: 'return=minimal' } }),
+    del: (p) => req('/rest/v1/' + p, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }),
+  };
+})();
+
 /* --- src/cloud.js --- */
-/* ===== Облако: только для владельца и тех, кто открыл сайт из claude.ai (db + user): награды, баны, правки рейтинга. Аккаунты игроков — в auth.js ===== */
+/* ===== Облако (Supabase): награды, баны, правки рейтинга, панель владельца. Права проверяет сервер (RLS), а не страница ===== */
 'use strict';
 
 const Cloud = (() => {
-  let subscribed = false, db = null, uid = null, owner = false, ready = false, userApi = null, mail = null;
-  const OUT = 'chezz-out';
-  const isOut = () => { try { return localStorage.getItem(OUT) === '1'; } catch (e) { return false; } };
-  const setOut = v => { try { v ? localStorage.setItem(OUT, '1') : localStorage.removeItem(OUT); } catch (e) { } };
-  const mask = e => { const [a, d] = String(e || '').split('@'); return d ? a.slice(0, 2) + '•••@' + d : ''; };
-  let awards = {}, profiles = {}, bans = {}, edits = {};
+  let owner = false, ready = false, started = false, tm = null;
+  let awards = {}, bans = {}, edits = {}, cache = {};
   const subs = [];
   const emit = () => subs.forEach(f => { try { f(); } catch (e) { } });
-  const timeout = (p, ms = 8000) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+  const uid = () => SB.uid();
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const card = p => ({ id: p.id, name: p.name, ...(p.card || {}), ratings: p.ratings, last_seen: p.last_seen });
 
-  async function init() {
-    try {
-      if (!window.claude || !claude.use) return;
-      const user = await timeout(claude.use('user')), d = await timeout(claude.use('db'));
-      if (!user || !d) return;
-      uid = await user.id(); owner = await user.isOwner(); userApi = user;
-      if (!uid) return;
-      db = d; subscribed = true; subscribe();
-    } catch (e) { db = null; }
-    finally { ready = true; emit(); }
+  async function refreshAll() {
+    const me = uid();
+    const [aw, ad, bn, ed] = await Promise.all([
+      SB.get('awards?select=key,data&limit=1000'),
+      me ? SB.get('admins?select=user_id') : Promise.resolve({ ok: true, data: [] }),
+      me ? SB.get('bans?select=user_id,reason,created_at&limit=1000') : Promise.resolve({ ok: true, data: [] }),
+      me ? SB.get('rating_edits?select=user_id,ratings,v&limit=1000') : Promise.resolve({ ok: true, data: [] }),
+    ]);
+    if (aw.ok && Array.isArray(aw.data)) { awards = {}; aw.data.forEach(x => awards[x.key] = x.data); }
+    if (ad.ok && Array.isArray(ad.data)) owner = ad.data.some(x => x.user_id === me);
+    if (bn.ok && Array.isArray(bn.data)) { bans = {}; bn.data.forEach(x => bans[x.user_id] = { reason: x.reason, t: Date.parse(x.created_at) }); }
+    if (ed.ok && Array.isArray(ed.data)) { edits = {}; ed.data.forEach(x => edits[x.user_id] = { ...(x.ratings || {}), v: +x.v }); }
+    if (owner) { const pr = await SB.get('profiles?select=id,name,card,ratings,last_seen&order=created_at.desc&limit=300'); if (pr.ok && Array.isArray(pr.data)) pr.data.forEach(p => cache[p.id] = card(p)); }
+    ready = true; applyEdit(); emit();
   }
-  function subscribe() {
-    db.collection('awards').onSnapshot(s => { awards = {}; s.docs.forEach(x => awards[x.id] = x.data()); emit(); }, () => { });
-    db.collection('bans').onSnapshot(s => { bans = {}; s.docs.forEach(x => bans[x.id] = x.data()); emit(); }, () => { });
-    db.collection('ratingEdits').onSnapshot(s => { edits = {}; s.docs.forEach(x => edits[x.id] = x.data()); applyEdit(); }, () => { });
-    if (owner) db.collection('profiles').onSnapshot(s => { profiles = {}; s.docs.forEach(x => profiles[x.id] = x.data()); emit(); }, () => { });
-  }
+  function start() { if (started) { refreshAll(); return; } started = true; refreshAll(); tm = setInterval(() => { if (document.visibilityState === 'visible') refreshAll(); }, 45000); }
+  function reset() { owner = false; bans = {}; edits = {}; cache = {}; refreshAll(); }
+  async function init() { start(); }
   // правки рейтинга, выданные владельцем: применяются один раз (по метке времени)
   function applyEdit() {
-    const e = edits[uid]; if (!e || !uid) return;
+    const me = uid(), e = me && edits[me]; if (!e) return;
     if ((S.profile.edv || 0) >= e.v) return;
     ['bullet', 'blitz', 'rapid'].forEach(k => { if (typeof e[k] === 'number' && S.profile.ratings[k]) { S.profile.ratings[k].r = clamp(Math.round(e[k]), 100, 3500); S.profile.ratings[k].hist.push(S.profile.ratings[k].r); } });
-    S.profile.edv = e.v; persist(); saveRatings(); emit(); toast('Владелец сайта изменил ваш рейтинг');
+    S.profile.edv = e.v; persist(); toast('Владелец сайта изменил ваш рейтинг');
   }
-  async function ownerSet(path, data) {
-    if (!db || !owner) return false;
-    try { await db.doc(path).set(data); return true; } catch (e) { toast('Не удалось сохранить (нет прав или связи)'); return false; }
+  async function admin(r, fail) { if (r.ok) { await refreshAll(); return true; } toast(r.net ? 'Нет связи с сервером' : fail + ' (нужны права владельца)'); return false; }
+  const setBan = (id, reason) => !UUID.test(id) ? (toast('Блокировать можно только игроков'), Promise.resolve(false)) : SB.upsert('bans', { user_id: id, reason: String(reason || '').slice(0, 120) }).then(r => admin(r, 'Не удалось заблокировать'));
+  const unban = id => SB.del('bans?user_id=eq.' + SB.q(id)).then(r => admin(r, 'Не удалось снять бан'));
+  function setRatings(id, r) {
+    if (!UUID.test(id)) { toast('Рейтинг можно менять только игрокам'); return Promise.resolve(false); }
+    const d = {}; ['bullet', 'blitz', 'rapid'].forEach(k => { const x = parseInt(r[k], 10); if (Number.isFinite(x)) d[k] = clamp(x, 100, 3500); });
+    if (!Object.keys(d).length) return Promise.resolve(false);
+    return SB.upsert('rating_edits', { user_id: id, ratings: d, v: Date.now() }).then(x => admin(x, 'Не удалось изменить рейтинг'));
   }
-  const setBan = (id, reason) => ownerSet('bans/' + id, { reason: String(reason || '').slice(0, 120), t: Date.now() });
-  const setRatings = (id, r) => { const d = { v: Date.now() }; ['bullet', 'blitz', 'rapid'].forEach(k => { const x = parseInt(r[k], 10); if (Number.isFinite(x)) d[k] = clamp(x, 100, 3500); }); return Object.keys(d).length > 1 ? ownerSet('ratingEdits/' + id, d) : Promise.resolve(false); }
-  async function unban(id) { if (!db || !owner) return false; try { await db.doc('bans/' + id).delete(); return true; } catch (e) { toast('Не удалось снять бан'); return false; } }
-  function saveRatings() { }
-  async function saveProfile(a) {
-    S.profile.account = a; persist();
-    if (!db || !uid || !owner) return true;
-    try { await db.doc('profiles/' + uid).set({ name: a.name, av: a.av, photo: a.photo || null, frame: a.frame || 'none', hat: a.hat || 'none', banner: a.banner || null, t: Date.now() }); return true; }
-    catch (e) { toast('Не удалось сохранить в облаке: аккаунт сохранён только на этом устройстве'); return false; }
-  }
-  async function setAward(id, aw) {
-    if (!db || !owner) return false;
-    try { await db.doc('awards/' + id).set({ badges: aw.badges || [], label: aw.label || { t: '', c: '#e8b878' }, frame: aw.frame || 'none' }); return true; }
-    catch (e) { toast('Не удалось выдать награду'); return false; }
+  const setAward = (key, aw) => SB.upsert('awards', { key: String(key), data: { badges: aw.badges || [], label: aw.label || { t: '', c: '#e8b878' }, frame: aw.frame || 'none' } }).then(r => admin(r, 'Не удалось выдать награду'));
+  function saveProfile(a) { S.profile.account = a; persist(); return Promise.resolve(true); }
+  async function search(q) {
+    q = String(q || '').trim().replace(/[\\_%*]/g, m => '\\' + m); if (q.length < 1) return;
+    const r = await SB.get('profiles?select=id,name,card,ratings,last_seen&name=ilike.' + SB.q('*' + q + '*') + '&limit=30');
+    if (r.ok && Array.isArray(r.data)) { r.data.forEach(p => cache[p.id] = card(p)); emit(); }
   }
   return {
-    init, setBan, unban, setRatings,
-    isBanned: () => !!(uid && bans[uid]), banReason: () => (bans[uid] || {}).reason || '', banOf: id => bans[id] || null, ratingEditOf: id => edits[id] || null, saveRatings,
-    saveProfile, setAward,
-    on: () => !!db, isOwner: () => owner, uid: () => uid, ready: () => ready,
-    award: key => awards[key === 'me' ? uid : key] || null,
+    init, start, reset, setBan, unban, setRatings, setAward, saveProfile, search,
+    isBanned: () => !!(uid() && bans[uid()]), banReason: () => (bans[uid()] || {}).reason || '', banOf: id => bans[id] || null, ratingEditOf: id => edits[id] || null,
+    saveRatings: () => Auth.sync(),
+    on: () => !!SB.session(), isOwner: () => owner, uid, ready: () => ready,
+    award: key => awards[key === 'me' ? uid() : key] || null,
     awardById: id => awards[id] || null,
-    players: () => Object.entries(profiles).map(([id, p]) => ({ id, ...p })),
+    players: () => Object.values(cache),
     onChange: f => subs.push(f),
   };
 })();
@@ -2858,121 +2982,337 @@ const Unlock = {
 };
 
 /* --- src/auth.js --- */
-/* ===== Свои аккаунты: имя + почта + пароль. Пароль хранится только как PBKDF2-хеш с солью, открытым текстом — нигде ===== */
+/* ===== Аккаунты на сервере Supabase: имя + почта + пароль. Пароль нигде в коде сайта не хранится: его принимает и хеширует сам Supabase ===== */
 'use strict';
 
 const Auth = (() => {
-  const UK = 'chezz-users', SK = 'chezz-session', ITER = 150000;
-  const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-  const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
-  let users = rd(UK) || {}, sid = null;
-  try { sid = localStorage.getItem(SK); } catch (e) { }
-  if (sid && !users[sid]) sid = null;
-  const enc = new TextEncoder();
-  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-  const unhex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
-  async function hash(pw, salt, it) {
-    if (!(window.crypto && crypto.subtle)) throw new Error('nocrypto');
-    const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-    return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unhex(salt), iterations: it }, k, 256));
-  }
-  const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
-  const norm = s => String(s || '').trim().toLowerCase();
-  const save = () => wr(UK, users);
-  const find = q => { q = norm(q); return Object.values(users).find(u => u.email === q || norm(u.name) === q); };
-  const fails = rd('chezz-fails') || {};   // защита от подбора: 5 ошибок → пауза 30 с, 10 ошибок подряд → 5 минут (хранится и после перезагрузки)
-  const saveFails = () => wr('chezz-fails', fails);
   const err = m => ({ ok: false, error: m });
-  // «скелет» имени: чтобы нельзя было занять Kiyoto/kiyoto/K1yoto/«K iyoto» и похожие двойники
   const skel = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s_.\-]+/g, '').replace(/0/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/5/g, 's');
   const NAME_RE = /^[\p{L}\p{N}][\p{L}\p{N} _.\-]{1,15}$/u;
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const WEAK = ['12345678', '123456789', '1234567890', 'password', 'password1', 'qwertyui', 'qwerty123', '11111111', '87654321', 'iloveyou', 'abcd1234', '12341234', 'йцукенгш'];
-  function nameCheck(name, selfId) {
+  const DIRTY = 'chezz-dirty';
+  const setDirty = v => { try { v ? localStorage.setItem(DIRTY, '1') : localStorage.removeItem(DIRTY); } catch (e) { } };
+  const isDirty = () => { try { return localStorage.getItem(DIRTY) === '1'; } catch (e) { return false; } };
+  const clean = s => String(s || '').normalize('NFKC').trim().replace(/\s+/g, ' ');
+  const merge = (a, b) => { for (const k in b) { if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue; a[k] = (a[k] && typeof a[k] === 'object' && !Array.isArray(a[k]) && b[k] && typeof b[k] === 'object') ? merge(a[k], b[k]) : b[k]; } return a; };
+  const fresh = data => merge(JSON.parse(JSON.stringify(DEFAULTS.profile)), data || {});
+  let owner = null;
+
+  function nameCheck(name) {
     if (!NAME_RE.test(name)) return 'Имя: 2–16 символов — буквы, цифры, пробел, _ . -';
     if (BOTS.some(b => skel(b.name) === skel(name))) return 'Это имя занято ботом';
-    if (Object.values(users).some(u => u.id !== selfId && skel(u.name) === skel(name))) return 'Это имя (или очень похожее) уже занято';
     return null;
   }
+  function mapErr(r, ctx) {
+    if (r.net) return 'Нет связи с сервером аккаунтов. Проверьте интернет и попробуйте ещё раз.';
+    const d = r.data || {}, code = String(d.error_code || d.code || ''), msg = String(d.msg || d.message || d.error_description || d.error || '');
+    if (code === 'user_already_exists' || /already registered/i.test(msg)) return 'На эту почту уже есть аккаунт: нельзя создать второй';
+    if (code === 'invalid_credentials' || /invalid login/i.test(msg)) return 'Неверная почта или пароль';
+    if (code === 'email_not_confirmed' || /not confirmed/i.test(msg)) return 'Почта не подтверждена: откройте письмо от Chezz и перейдите по ссылке, затем войдите';
+    if (code === 'weak_password' || /password/i.test(msg) && /should|least|weak/i.test(msg)) return 'Пароль слишком слабый: используйте от 8 символов, лучше с цифрами и буквами';
+    if (/rate limit|too many|over_.*rate/i.test(code + ' ' + msg) || r.status === 429) return 'Слишком много попыток. Подождите несколько минут.';
+    if (/name_reserved/.test(msg)) return 'Это имя зарезервировано';
+    if (r.status === 409 || code === '23505' || /duplicate key/i.test(msg)) return 'Это имя (или очень похожее) уже занято';
+    if (r.status === 401 || r.status === 403) return 'Нет доступа: войдите заново';
+    return ctx + (msg ? ' (' + msg.slice(0, 120) + ')' : ' (код ' + (r.status || '?') + ')');
+  }
+  const ratingsOut = () => { const o = {}; for (const k in S.profile.ratings) o[k] = S.profile.ratings[k].r; return o; };
 
-  function setSession(id) { sid = id; try { id ? localStorage.setItem(SK, id) : localStorage.removeItem(SK); } catch (e) { } }
-  // профиль (рейтинги, партии, внешний вид) хранится внутри аккаунта и обновляется при каждом сохранении
-  function sync() { if (sid && users[sid]) { users[sid].data = JSON.parse(JSON.stringify(S.profile)); users[sid].name = (S.profile.account || {}).name || users[sid].name; save(); } }
+  /* ---------- синхронизация профиля с сервером ---------- */
+  let timer = null, pushing = false, failToast = 0;
+  function sync() { if (!SB.session()) return; setDirty(true); clearTimeout(timer); timer = setTimeout(push, 2500); }
+  async function push() {
+    const uid = SB.uid(); if (!uid || pushing) return; pushing = true; clearTimeout(timer);
+    try {
+      const a = S.profile.account || {};
+      const r1 = await SB.upsert('userdata', { id: uid, data: JSON.parse(JSON.stringify(S.profile)), updated_at: new Date().toISOString() });
+      if (!r1.ok) throw r1;
+      const r2 = await SB.patch('profiles?id=eq.' + uid, { card: { av: a.av, photo: a.photo || null, frame: a.frame || 'none', banner: a.banner || null }, ratings: ratingsOut(), last_seen: new Date().toISOString() });
+      if (!r2.ok) throw r2;
+      setDirty(false);
+    } catch (r) {
+      if (r && (r.status === 401 || r.status === 403) && !SB.session()) { toast('Сессия закончилась: войдите в аккаунт заново'); }
+      else if (Date.now() - failToast > 60000) { failToast = Date.now(); toast('Не удалось сохранить в аккаунте: повторю позже'); }
+      timer = setTimeout(push, 30000);
+    } finally { pushing = false; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SB.session() && isDirty()) push(); });
+  setInterval(() => { const u = SB.uid(); if (!u || document.visibilityState !== 'visible') return; if (isDirty()) push(); else SB.patch('profiles?id=eq.' + u, { last_seen: new Date().toISOString() }); }, 60000);
 
+  // загрузка своих данных после входа / при открытии сайта
+  async function pull(opts = {}) {
+    const uid = SB.uid(); if (!uid) return false;
+    const [pr, ud] = await Promise.all([SB.get('profiles?id=eq.' + uid + '&select=name,card'), SB.get('userdata?id=eq.' + uid + '&select=data')]);
+    if (pr.net || ud.net) return false;
+    let prof = pr.ok && pr.data && pr.data[0];
+    const row = ud.ok && ud.data && ud.data[0];
+    if (!prof) {   // профиля ещё нет (например, регистрация шла через письмо): создаём
+      let name = clean(opts.name);
+      if (!name) { const u = await SB.req('/auth/v1/user'); name = clean(u.ok && u.data && u.data.user_metadata && u.data.user_metadata.name) || clean((SB.email() || 'Игрок').split('@')[0]).slice(0, 12); }
+      name = name.slice(0, 16);
+      const a = (row && row.data && row.data.account) || S.profile.account || {};
+      for (let i = 0; i < 4; i++) {
+        const body = { id: uid, name, card: { av: a.av || 'chezz', photo: a.photo || null, frame: a.frame || 'none', banner: a.banner || null }, ratings: ratingsOut() };
+        const r = await SB.post('profiles', body);
+        if (r.ok) { prof = { name, card: body.card }; break; }
+        name = (name.slice(0, 12) + '_' + Math.floor(100 + Math.random() * 900)).slice(0, 16);
+      }
+      if (!prof) return false;
+    }
+    if (row && row.data && Object.keys(row.data).length && !opts.keepLocal) S.profile = fresh(row.data);
+    if (!S.profile.account) S.profile.account = {};
+    S.profile.account.name = prof.name;
+    const c = prof.card || {}; if (c.av && !S.profile.account.av) S.profile.account.av = c.av;
+    Store.save({ settings: S.settings, profile: S.profile });
+    if (!row || opts.keepLocal) { setDirty(true); push(); } else setDirty(false);
+    return true;
+  }
+  async function afterSession(opts) {
+    await pull(opts);
+    try { localStorage.setItem('chezz-had-account', '1'); } catch (e) { }
+    if (typeof Cloud !== 'undefined') Cloud.start();
+    if (typeof Friends !== 'undefined') Friends.start();
+  }
+
+  /* ---------- вход, регистрация, выход ---------- */
   async function register(name, email, pw) {
-    name = String(name || '').normalize('NFKC').trim().replace(/\s+/g, ' '); email = norm(email); pw = String(pw || '');
-    const ne = nameCheck(name, null); if (ne) return err(ne);
-    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return err('Введите настоящую почту');
+    name = clean(name); email = String(email || '').trim().toLowerCase(); pw = String(pw || '');
+    const ne = nameCheck(name); if (ne) return err(ne);
+    if (email.length > 254 || !EMAIL_RE.test(email)) return err('Введите настоящую почту');
     if (pw.length < 8) return err('Пароль — минимум 8 символов');
-    if (pw.length > 128) return err('Пароль слишком длинный (до 128 символов)');
+    if (pw.length > 72) return err('Пароль слишком длинный (до 72 символов)');
     if (WEAK.includes(pw.toLowerCase()) || /^(.)\1+$/.test(pw)) return err('Слишком простой пароль: придумайте другой');
     if (skel(pw) === skel(name) || pw.toLowerCase() === email) return err('Пароль не должен совпадать с именем или почтой');
-    if (Object.values(users).some(u => u.email === email)) return err('На эту почту уже есть аккаунт: нельзя создать второй');
-    let h, salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-    try { h = await hash(pw, salt, ITER); } catch (e) { return err('Браузер не поддерживает шифрование паролей'); }
-    const id = 'u' + Date.now().toString(36) + hex(crypto.getRandomValues(new Uint8Array(3)));
-    // прогресс гостя (рейтинги, партии) переходит в новый аккаунт
-    const acc = { ...(S.profile.account || { av: 'chezz' }), name };
-    S.profile.account = acc;
-    users[id] = { id, name, email, salt, hash: h, it: ITER, t: Date.now(), data: JSON.parse(JSON.stringify(S.profile)) };
-    save(); setSession(id); persist();
+    const esc1 = name.replace(/[\\_%*]/g, m => '\\' + m);
+    const ck = await SB.get('profiles?select=id&name=ilike.' + SB.q(esc1) + '&limit=1');
+    if (ck.net) return err(mapErr(ck, ''));
+    if (ck.ok && ck.data && ck.data.length) return err('Это имя уже занято');
+    const r = await SB.req('/auth/v1/signup', { method: 'POST', anon: true, body: { email, password: pw, data: { name } } });
+    if (!r.ok) return err(mapErr(r, 'Не удалось создать аккаунт'));
+    if (!r.data || !r.data.access_token) return { ok: true, confirm: true };   // сервер просит подтвердить почту
+    SB.setSession(r.data);
+    await afterSession({ name, keepLocal: true });
+    const got = (S.profile.account || {}).name;
+    if (got && got !== name) toast('Имя «' + name + '» оказалось занято, вам выдано «' + got + '». Его можно сменить в профиле.');
     return { ok: true };
   }
-  async function login(q, pw) {
-    const u = find(q), key = norm(q);
-    const f = fails[key] || (fails[key] = { n: 0, t: 0, until: 0 });
-    if (Date.now() < f.until) return err('Слишком много попыток. Подождите ' + Math.ceil((f.until - Date.now()) / 1000) + ' с');
-    let ok = false;
-    if (u) { try { ok = same(await hash(pw || '', u.salt, u.it), u.hash); } catch (e) { return err('Браузер не поддерживает шифрование паролей'); } }
-    else { try { await hash(pw || '', hex(new Uint8Array(16)), ITER); } catch (e) { } }   // время ответа не выдаёт, есть ли такая почта
-    if (!ok) { f.n++; f.t = (f.t || 0) + 1; if (f.t >= 10) { f.t = 0; f.until = Date.now() + 300000; } else if (f.n >= 5) { f.n = 0; f.until = Date.now() + 30000; } saveFails(); return err('Неверная почта/имя или пароль'); }
-    f.n = 0; f.t = 0; saveFails();
-    sync();
-    const keep = S.profile.account; void keep;
-    S.profile = (() => { const d = JSON.parse(JSON.stringify(DEFAULTS.profile)); const o = u.data || {}; const m = (a, b) => { for (const k in b) if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') a[k] = (a[k] && typeof a[k] === 'object' && !Array.isArray(a[k]) && b[k] && typeof b[k] === 'object') ? m(a[k], b[k]) : b[k]; return a; }; return m(d, o); })();
-    if (!S.profile.account) S.profile.account = { name: u.name, av: 'chezz' };
-    setSession(u.id); persist();
+  async function login(email, pw) {
+    email = String(email || '').trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) return err('Введите почту, с которой регистрировались');
+    const r = await SB.req('/auth/v1/token?grant_type=password', { method: 'POST', anon: true, body: { email, password: String(pw || '') } });
+    if (!r.ok) return err(mapErr(r, 'Не удалось войти'));
+    SB.setSession(r.data);
+    await afterSession({});
     return { ok: true };
   }
-  function logout() {
-    sync(); setSession(null);
+  async function logout() {
+    if (SB.session() && isDirty()) await Promise.race([push(), new Promise(r => setTimeout(r, 3000))]);
+    try { SB.req('/auth/v1/logout', { method: 'POST' }); } catch (e) { }
+    SB.clear(); setDirty(false);
     S.profile = JSON.parse(JSON.stringify(DEFAULTS.profile));
-    persist();
+    Store.save({ settings: S.settings, profile: S.profile });
+    if (typeof Cloud !== 'undefined') Cloud.reset();
+    if (typeof Friends !== 'undefined') Friends.reset();
+  }
+  async function init() {
+    if (!SB.session()) return;
+    if (!await SB.refresh() && !SB.session()) { toast('Сессия закончилась: войдите в аккаунт заново'); return; }
+    await afterSession({ keepLocal: isDirty() });
   }
   async function rename(name) {
-    name = String(name || '').normalize('NFKC').trim().replace(/\s+/g, ' ');
-    if (!sid) return { ok: true };
-    const ne = nameCheck(name, sid); return ne ? err(ne) : { ok: true, name };
+    name = clean(name);
+    if (!SB.session()) return { ok: true, name };
+    const ne = nameCheck(name); if (ne) return err(ne);
+    if ((S.profile.account || {}).name === name) return { ok: true, name };
+    const r = await SB.patch('profiles?id=eq.' + SB.uid(), { name });
+    return r.ok ? { ok: true, name } : err(mapErr(r, 'Не удалось сменить имя'));
   }
   async function changePassword(oldPw, newPw) {
-    const u = users[sid]; if (!u) return err('Сначала войдите');
-    if (String(newPw || '').length < 8 || String(newPw).length > 128 || WEAK.includes(String(newPw).toLowerCase())) return err('Новый пароль: 8–128 символов, не из самых простых');
-    try { if (!same(await hash(oldPw || '', u.salt, u.it), u.hash)) return err('Старый пароль неверный'); } catch (e) { return err('Ошибка шифрования'); }
-    u.salt = hex(crypto.getRandomValues(new Uint8Array(16))); u.it = ITER; u.hash = await hash(newPw, u.salt, ITER); save();
-    return { ok: true };
+    newPw = String(newPw || '');
+    if (newPw.length < 8 || newPw.length > 72 || WEAK.includes(newPw.toLowerCase())) return err('Новый пароль: 8–72 символа, не из самых простых');
+    const chk = await SB.req('/auth/v1/token?grant_type=password', { method: 'POST', anon: true, body: { email: SB.email(), password: String(oldPw || '') } });
+    if (!chk.ok) return err(chk.net ? mapErr(chk, '') : 'Старый пароль неверный');
+    const r = await SB.req('/auth/v1/user', { method: 'PUT', body: { password: newPw } });
+    return r.ok ? { ok: true } : err(mapErr(r, 'Не удалось сменить пароль'));
   }
-  // перенос аккаунта на другое устройство: файл с хешем пароля и профилем
-  function exportAccount() {
-    const u = users[sid]; if (!u) return null; sync();
-    return JSON.stringify({ chezz: 1, user: users[sid] });
+  async function recover(email) {
+    email = String(email || '').trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) return err('Введите почту');
+    const to = location.origin + location.pathname;
+    const r = await SB.req('/auth/v1/recover?redirect_to=' + SB.q(to), { method: 'POST', anon: true, body: { email } });
+    return r.ok ? { ok: true } : err(mapErr(r, 'Не удалось отправить письмо'));
   }
-  function importAccount(text) {
-    let o; try { o = JSON.parse(text); } catch (e) { return err('Это не файл аккаунта Chezz'); }
-    const u = o && o.chezz === 1 && o.user; if (!u || typeof u !== 'object') return err('Это не файл аккаунта Chezz');
-    if (String(text).length > 3e6) return err('Файл слишком большой');
-    if (!/^u[a-z0-9]{3,30}$/.test(u.id || '') || !/^[0-9a-f]{32}$/.test(u.salt || '') || !/^[0-9a-f]{64}$/.test(u.hash || '') || !Number.isInteger(u.it) || u.it < 100000 || u.it > 1000000
-      || typeof u.name !== 'string' || !NAME_RE.test(u.name) || typeof u.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(u.email) || !u.data || typeof u.data !== 'object') return err('Файл повреждён');
-    if (Object.values(users).some(x => x.id !== u.id && (x.email === u.email || skel(x.name) === skel(u.name)))) return err('На этом устройстве уже есть другой аккаунт с такой почтой или именем');
-    users[u.id] = { id: u.id, name: u.name, email: norm(u.email), salt: u.salt, hash: u.hash, it: u.it, t: +u.t || Date.now(), data: JSON.parse(JSON.stringify(u.data)) };
-    save();
-    return { ok: true, email: users[u.id].email, name: u.name };
+  // ссылка из письма (подтверждение почты / сброс пароля) приходит с токенами в адресе
+  async function handleRedirect() {
+    const h = location.hash || ''; if (!/access_token=/.test(h)) return null;
+    const p = new URLSearchParams(h.replace(/^#\/?/, '')); const at = p.get('access_token'), rt = p.get('refresh_token'), type = p.get('type');
+    try { history.replaceState(null, '', location.pathname + location.search + '#play'); } catch (e) { }
+    if (!at || !rt) return null;
+    const u = await fetch(SB_URL_() + '/auth/v1/user', { headers: { apikey: SB_KEY_(), Authorization: 'Bearer ' + at } }).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (!u) return null;
+    SB.setSession({ access_token: at, refresh_token: rt, expires_in: +p.get('expires_in') || 3600, user: { id: u.id, email: u.email } });
+    return type === 'recovery' ? 'recovery' : 'signed';
+  }
+  const SB_URL_ = () => 'https://fngmrbbpgwkimkbhxxit.supabase.co', SB_KEY_ = () => 'sb_publishable_xhHed-VH8IOaX9fTYTVGBQ_DI7guiMV';
+  async function setNewPassword(pw) {
+    pw = String(pw || ''); if (pw.length < 8 || pw.length > 72 || WEAK.includes(pw.toLowerCase())) return err('Пароль: 8–72 символа, не из самых простых');
+    const r = await SB.req('/auth/v1/user', { method: 'PUT', body: { password: pw } });
+    return r.ok ? { ok: true } : err(mapErr(r, 'Не удалось сменить пароль'));
+  }
+  // проверка связи с сервером (показывается в окне входа)
+  async function status() {
+    const r = await SB.req('/auth/v1/settings', { anon: true });
+    if (!r.ok) return { ok: false };
+    return { ok: true, confirm: !(r.data && r.data.mailer_autoconfirm) };
   }
   const mask = e => { const [a, d] = String(e || '').split('@'); return d ? a.slice(0, 2) + '•••@' + d : ''; };
   return {
-    register, login, logout, rename, changePassword, sync, exportAccount, importAccount,
-    on: () => !!(sid && users[sid]), email: () => (users[sid] || {}).email || null, emailMasked: () => mask((users[sid] || {}).email),
-    count: () => Object.keys(users).length,
+    register, login, logout, init, rename, changePassword, recover, handleRedirect, setNewPassword, status, sync, push, afterSession,
+    on: () => !!SB.session(), email: () => SB.email(), emailMasked: () => mask(SB.email()), pull,
   };
 })();
+
+/* --- src/friends.js --- */
+/* ===== Друзья: заявки, список с онлайн-статусом, приглашения в партию. Всё через Supabase (правила базы пускают только участников) ===== */
+'use strict';
+
+const Friends = (() => {
+  let list = [], inc = [], out = [], loaded = false, tm = null, tmi = null, busy = false, msg = '';
+  const seen = new Set();
+  const uid = () => SB.uid();
+  const ONLINE_MS = 150000;
+  const isOn = p => p && p.last_seen && Date.now() - Date.parse(p.last_seen) < ONLINE_MS;
+  const uuids = a => a.filter(x => /^[0-9a-f-]{36}$/i.test(x));
+
+  async function load() {
+    const me = uid(); if (!me) { list = []; inc = []; out = []; loaded = true; render(); return; }
+    const r = await SB.get('friendships?select=id,requester,addressee,status&limit=500');
+    if (!r.ok || !Array.isArray(r.data)) return;
+    const ids = uuids([...new Set(r.data.map(f => f.requester === me ? f.addressee : f.requester))]);
+    let pm = {};
+    if (ids.length) { const p = await SB.get('profiles?select=id,name,card,ratings,last_seen&id=in.(' + ids.join(',') + ')'); if (p.ok && Array.isArray(p.data)) p.data.forEach(x => pm[x.id] = x); }
+    list = []; inc = []; out = [];
+    for (const f of r.data) {
+      const other = f.requester === me ? f.addressee : f.requester, p = pm[other] || { id: other, name: 'Игрок' };
+      const row = { fid: f.id, id: other, p };
+      if (f.status === 'accepted') list.push(row); else if (f.addressee === me) inc.push(row); else out.push(row);
+    }
+    list.sort((a, b) => (isOn(b.p) ? 1 : 0) - (isOn(a.p) ? 1 : 0) || String(a.p.name).localeCompare(b.p.name));
+    loaded = true; render();
+  }
+  function reset() { list = []; inc = []; out = []; loaded = false; msg = ''; seen.clear(); render(); }
+  function start() {
+    if (!tm) { tm = setInterval(() => { if (uid() && document.visibilityState === 'visible') load(); }, 30000); }
+    if (!tmi) { tmi = setInterval(() => { if (uid() && document.visibilityState === 'visible') pollInvites(); }, 7000); }
+    if (uid()) { load(); pollInvites(); }
+  }
+
+  /* ---------- действия ---------- */
+  async function request(name) {
+    name = String(name || '').trim(); if (!uid()) return 'Сначала войдите в аккаунт';
+    if (name.length < 2) return 'Введите имя игрока';
+    const e1 = name.replace(/[\\_%*]/g, m => '\\' + m);
+    const r = await SB.get('profiles?select=id,name&name=ilike.' + SB.q(e1) + '&limit=5');
+    if (r.net) return 'Нет связи с сервером';
+    const f = r.ok && Array.isArray(r.data) && r.data.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (!f) return 'Игрок с таким именем не найден';
+    if (f.id === uid()) return 'Это вы :)';
+    const ex = [...list, ...inc, ...out].find(x => x.id === f.id);
+    if (ex) return list.includes(ex) ? 'Вы уже друзья' : inc.includes(ex) ? 'Этот игрок уже отправил вам заявку: примите её ниже' : 'Заявка уже отправлена';
+    const a = await SB.post('friendships', { requester: uid(), addressee: f.id });
+    if (!a.ok) return a.status === 409 ? 'Заявка уже есть' : 'Не удалось отправить заявку';
+    await load(); return null;
+  }
+  const accept = async fid => { const r = await SB.patch('friendships?id=eq.' + fid, { status: 'accepted' }); if (!r.ok) toast('Не удалось принять заявку'); await load(); };
+  const remove = async fid => { const r = await SB.del('friendships?id=eq.' + fid); if (!r.ok) toast('Не удалось удалить'); await load(); };
+
+  // позвать друга: создаём комнату и отправляем код другу
+  function invite(id) {
+    if (!uid()) return;
+    if (Play.hasGame()) return toast('Сначала завершите текущую партию');
+    App.go('play');
+    SB.del('invites?from_id=eq.' + uid());   // старые приглашения от меня больше не нужны
+    Play.hostInvite((code, info) => {
+      SB.post('invites', { from_id: uid(), to_id: id, code, info }).then(r => toast(r.ok ? 'Приглашение отправлено: ждём друга' : 'Не удалось отправить приглашение'));
+    });
+  }
+  async function pollInvites() {
+    const me = uid(); if (!me) return;
+    const r = await SB.get('invites?select=id,from_id,code,info,created_at&to_id=eq.' + me + '&order=created_at.desc&limit=5');
+    if (!r.ok || !Array.isArray(r.data)) return;
+    for (const iv of r.data) {
+      if (Date.now() - Date.parse(iv.created_at) > 150000) { SB.del('invites?id=eq.' + iv.id); continue; }
+      if (seen.has(iv.id)) continue; seen.add(iv.id);
+      if (Play.hasGame()) continue;
+      let nm = ((list.find(x => x.id === iv.from_id) || {}).p || {}).name;
+      if (!nm) { const p = await SB.get('profiles?select=name&id=eq.' + iv.from_id); nm = p.ok && p.data && p.data[0] ? p.data[0].name : 'Друг'; }
+      App.modal({
+        title: 'Приглашение в партию', html: `<p><b>${esc(nm)}</b> зовёт вас сыграть${iv.info ? ': ' + esc(iv.info) : ''}.</p><p class="hint">Партия без рейтинга, напрямую между браузерами.</p>`,
+        actions: [{ label: 'Отклонить', fn: () => SB.del('invites?id=eq.' + iv.id) }, { label: 'Играть', primary: true, fn: () => { SB.del('invites?id=eq.' + iv.id); App.go('play'); Play.joinCode(iv.code); } }],
+      });
+      Sound.play('start'); break;
+    }
+  }
+
+  /* ---------- вид ---------- */
+  function row(x, btns) {
+    const p = x.p, on = isOn(p), r = p.ratings || {};
+    return `<div class="fr-row"><span class="fr-av">${avatarOfAcc({ name: p.name, ...(p.card || {}) }, 'sm', (Cloud.awardById(x.id) || {}).frame)}<i class="dot ${on ? 'on' : ''}"></i></span>
+      <div class="fr-n"><b>${esc(p.name)}${badgesHtml(Cloud.awardById(x.id))}</b><span class="sub">${on ? 'в сети' : 'не в сети'}${r.blitz ? ' · блиц ' + r.blitz : ''}</span></div><div class="fr-b">${btns}</div></div>`;
+  }
+  function html() {
+    if (!Auth.on()) return `<div class="fr-box"><h2 class="sec">Друзья</h2><div class="empty">Войдите в аккаунт, чтобы добавлять друзей и звать их в партию.</div></div>`;
+    const lst = list.map(x => row(x, `<button class="btn small primary" data-fr="inv" data-id="${esc(x.id)}">Позвать</button><button class="btn small" data-fr="del" data-fid="${x.fid}" title="Удалить из друзей">✕</button>`)).join('');
+    const ins = inc.map(x => row(x, `<button class="btn small primary" data-fr="acc" data-fid="${x.fid}">Принять</button><button class="btn small" data-fr="del" data-fid="${x.fid}">Отклонить</button>`)).join('');
+    const outs = out.map(x => row(x, `<button class="btn small" data-fr="del" data-fid="${x.fid}">Отменить</button>`)).join('');
+    return `<div class="fr-box"><h2 class="sec">Друзья</h2>
+      <div class="fr-add"><input class="kp-in" id="fr-name" maxlength="16" placeholder="Имя игрока" autocomplete="off"><button class="btn primary" data-fr="add">Добавить</button></div>
+      <p class="hint fr-msg" id="fr-msg" style="color:#ff9f9f">${esc(msg)}</p>
+      ${ins ? `<div class="fr-h">Заявки вам</div>${ins}` : ''}
+      <div class="fr-h">Мои друзья${list.length ? ' · ' + list.length : ''}</div>${lst || `<div class="empty">${loaded ? 'Пока никого. Добавьте друга по имени.' : 'Загружаю…'}</div>`}
+      ${outs ? `<div class="fr-h">Отправленные заявки</div>${outs}` : ''}</div>`;
+  }
+  function render() {
+    const el = document.getElementById('friends-box'); if (el) el.innerHTML = html();
+    document.body.classList.toggle('fr-req', inc.length > 0);
+    const bt = document.getElementById('fr-count'); if (bt) bt.textContent = inc.length ? ' · новых заявок: ' + inc.length : '';
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-fr]'); if (!b || busy) return; busy = true;
+    try {
+      const a = b.dataset.fr;
+      if (a === 'add') { const inp = document.getElementById('fr-name'); msg = ''; const er = await request(inp && inp.value); msg = er || ''; if (er) render(); else toast('Заявка отправлена'); }
+      else if (a === 'acc') await accept(b.dataset.fid);
+      else if (a === 'del') await remove(b.dataset.fid);
+      else if (a === 'inv') invite(b.dataset.id);
+    } finally { busy = false; }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'fr-name') { const b = document.querySelector('[data-fr="add"]'); if (b) b.click(); } });
+  return { start, reset, render, html, load };
+})();
+
+/* экран «Друзья» (отдельная вкладка) */
+const FriendsScreen = {
+  mount() { this.root = document.getElementById('s-friends'); this.draw(); },
+  draw() {
+    this.root.innerHTML = `<div class="page"><div class="page-h"><div><h1>Друзья</h1><p class="sub">Добавляйте игроков по имени, смотрите, кто в сети, и зовите в партию.<span id="fr-count"></span></p></div></div><div id="friends-box">${Friends.html()}</div>
+      <div class="lb card"><h2>Рейтинг игроков</h2><p class="sub">Лучшие среди зарегистрированных. Рейтинг считает каждый клиент сам, сервер его не проверяет.</p>
+      <div class="lb-tabs seg" id="lb-tabs">${['bullet', 'blitz', 'rapid'].map(m => `<button data-m="${m}" class="${m === this.lbm ? 'on' : ''}">${MODES[m].name}</button>`).join('')}</div><div id="lb-list"><p class="sub">Загрузка…</p></div></div></div>`;
+    $('#lb-tabs').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; this.lbm = b.dataset.m; this.draw(); this.lb(); };
+  },
+  lbm: 'blitz', lbRows: null,
+  async lb() {
+    const box = $('#lb-list'); if (!box) return;
+    if (!this.lbRows) { const r = await SB.get('profiles?select=id,name,ratings&limit=1000'); if (!r.ok || !Array.isArray(r.data)) { box.innerHTML = '<p class="sub">Рейтинг недоступен: нет связи с сервером.</p>'; return; } this.lbRows = r.data; }
+    const m = this.lbm, me = SB.uid();
+    const rows = this.lbRows.map(x => ({ id: x.id, name: x.name, r: x.ratings && Number(x.ratings[m]) || 500 })).sort((a, b) => b.r - a.r);
+    const mine = rows.findIndex(x => x.id === me);
+    const row = (x, i) => `<div class="lb-row ${x.id === me ? 'me' : ''}"><b class="pos">${i + 1}</b><span class="nm">${esc(x.name)}</span><span class="rt">${Math.round(x.r)}</span></div>`;
+    box.innerHTML = rows.slice(0, 20).map(row).join('') + (mine >= 20 ? '<div class="sub" style="text-align:center">…</div>' + row(rows[mine], mine) : '') + (mine >= 0 ? `<p class="sub">Ваше место: ${mine + 1} из ${rows.length}</p>` : '<p class="sub">Войдите в аккаунт, чтобы попасть в рейтинг.</p>');
+  },
+  show() { this.lbRows = null; this.draw(); Friends.load(); this.lb(); },
+};
 
 /* --- src/net.js --- */
 /* ===== Сеть: партия с другом по коду комнаты. Соединение напрямую между браузерами (WebRTC через PeerJS), своего сервера нет ===== */
@@ -3183,8 +3523,8 @@ class Board {
     this.el = el; this.o = o; this.ori = 'w'; this.els = new Map(); this.sqEl = {}; this.marks = {};
     this.provider = null; this.sel = null; this.targets = new Set(); this.drag = null; this.chess = null;
     el.classList.add('board');
-    el.innerHTML = '<div class="squares"></div><div class="pieces"></div><svg class="arrows" viewBox="0 0 8 8"></svg><div class="promo" hidden></div>';
-    this.sqL = el.querySelector('.squares'); this.pcL = el.querySelector('.pieces'); this.svg = el.querySelector('.arrows'); this.promo = el.querySelector('.promo');
+    el.innerHTML = '<div class="squares"></div><div class="pieces"></div><svg class="arrows" viewBox="0 0 8 8"></svg><svg class="draws" viewBox="0 0 8 8"></svg><div class="promo" hidden></div><button type="button" class="dbtn" title="Рисовать стрелки и круги" aria-label="Рисовать стрелки">✎</button><div class="dpal" hidden></div>';
+    this.sqL = el.querySelector('.squares'); this.pcL = el.querySelector('.pieces'); this.svg = el.querySelector('.arrows'); this.dsvg = el.querySelector('.draws'); this.ud = { arrows: [], circles: [] }; this.dmode = false; this.dr = null; this.promo = el.querySelector('.promo');
     for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
       const sq = FILES[f] + (r + 1), d = document.createElement('div');
       d.className = 'sq ' + ((f + r) % 2 === 0 ? 'd' : 'l'); d.dataset.sq = sq;
@@ -3195,7 +3535,8 @@ class Board {
     el.addEventListener('pointermove', e => this.move(e));
     el.addEventListener('pointerup', e => this.up(e));
     el.addEventListener('pointercancel', e => this.up(e, true));
-    el.addEventListener('contextmenu', e => { e.preventDefault(); this.deselect(); if (this.provider && this.provider.cancelPremove) this.provider.cancelPremove(); });
+    el.addEventListener('contextmenu', e => e.preventDefault());
+    this.initPalette();
   }
 
   /* --- геометрия --- */
@@ -3282,20 +3623,55 @@ class Board {
 
   /* --- стрелки --- */
   setArrows(list) { this.arrows = list || []; this.renderArrows(); }
-  renderArrows() {
-    const A = this.arrows || [];
+  arrowSvg(a) {
     const c = sq => { const [x, y] = this.xy(sq); return [x + .5, y + .5]; };
+    const [x1, y1] = c(a.from), [x2, y2] = c(a.to);
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+    const w = a.width || .17, hl = .38, hw = w * 2.1;
+    const sx = x1 + ux * .22, sy = y1 + uy * .22, ex = x2 - ux * (hl + .05), ey = y2 - uy * (hl + .05);
+    const tipx = x2 - ux * .05, tipy = y2 - uy * .05, px = -uy, py = ux;
+    return `<g opacity="${a.opacity ?? .85}" fill="${a.color}" stroke="none"><polygon points="${sx + px * w / 2},${sy + py * w / 2} ${ex + px * w / 2},${ey + py * w / 2} ${ex + px * hw},${ey + py * hw} ${tipx},${tipy} ${ex - px * hw},${ey - py * hw} ${ex - px * w / 2},${ey - py * w / 2} ${sx - px * w / 2},${sy - py * w / 2}"/></g>`;
+  }
+  renderArrows() { this.svg.innerHTML = (this.arrows || []).map(a => this.arrowSvg(a)).join(''); }
+
+  /* --- свои стрелки и круги: правая кнопка мыши (Shift — красный, Ctrl — синий, Alt — жёлтый) или кнопка ✎ с палитрой (удобно на телефоне) --- */
+  dcolor(e) {
+    if (!this.dmode && e) { if (e.shiftKey) return '#e5484d'; if (e.ctrlKey || e.metaKey) return '#3b82f6'; if (e.altKey) return '#f5b301'; }
+    return S.settings.drawColor || DRAW_COLORS[0];
+  }
+  renderDraw() {
     let s = '';
-    for (const a of A) {
-      const [x1, y1] = c(a.from), [x2, y2] = c(a.to);
-      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
-      const w = a.width || .17, hl = .38, hw = w * 2.1;
-      const sx = x1 + ux * .22, sy = y1 + uy * .22, ex = x2 - ux * (hl + .05), ey = y2 - uy * (hl + .05);
-      const tipx = x2 - ux * .05, tipy = y2 - uy * .05, px = -uy, py = ux;
-      s += `<g opacity="${a.opacity ?? .85}" fill="${a.color}" stroke="none">` +
-        `<polygon points="${sx + px * w / 2},${sy + py * w / 2} ${ex + px * w / 2},${ey + py * w / 2} ${ex + px * hw},${ey + py * hw} ${tipx},${tipy} ${ex - px * hw},${ey - py * hw} ${ex - px * w / 2},${ey - py * w / 2} ${sx - px * w / 2},${sy - py * w / 2}"/></g>`;
+    for (const c of this.ud.circles) { const [x, y] = this.xy(c.sq); s += `<circle cx="${x + .5}" cy="${y + .5}" r=".44" fill="none" stroke="${c.color}" stroke-width=".075" opacity=".85"/>`; }
+    for (const a of this.ud.arrows) s += this.arrowSvg({ ...a, opacity: .8 });
+    const d = this.dr; if (d && d.to !== d.from) s += this.arrowSvg({ from: d.from, to: d.to, color: d.color, opacity: .55 });
+    this.dsvg.innerHTML = s;
+  }
+  clearDraw() { if (this.ud.arrows.length || this.ud.circles.length) { this.ud = { arrows: [], circles: [] }; this.renderDraw(); } }
+  endDraw(e, cancel) {
+    const d = this.dr; this.dr = null; if (!d) return;
+    if (!cancel) {
+      if (d.to === d.from) {
+        const p = this.provider;
+        if (!this.dmode && e.button === 2 && p && p.hasPremove && p.hasPremove()) { p.cancelPremove(); }
+        else { const k = this.ud.circles.findIndex(c => c.sq === d.from); if (k >= 0 && this.ud.circles[k].color === d.color) this.ud.circles.splice(k, 1); else if (k >= 0) this.ud.circles[k].color = d.color; else this.ud.circles.push({ sq: d.from, color: d.color }); }
+      } else {
+        const k = this.ud.arrows.findIndex(a => a.from === d.from && a.to === d.to);
+        if (k >= 0 && this.ud.arrows[k].color === d.color) this.ud.arrows.splice(k, 1); else if (k >= 0) this.ud.arrows[k].color = d.color; else this.ud.arrows.push({ from: d.from, to: d.to, color: d.color });
+      }
     }
-    this.svg.innerHTML = s;
+    this.renderDraw();
+  }
+  initPalette() {
+    const btn = this.el.querySelector('.dbtn'), pal = this.el.querySelector('.dpal');
+    const paint = () => {
+      const cur = S.settings.drawColor || DRAW_COLORS[0];
+      pal.innerHTML = DRAW_COLORS.map(c => `<button type="button" class="dc ${c === cur ? 'on' : ''}" data-c="${c}" style="--c:${c}" aria-label="цвет"></button>`).join('') + '<button type="button" class="dx" data-x="1" title="Стереть всё">🗑</button>';
+      btn.classList.toggle('on', this.dmode);
+    };
+    btn.onclick = e => { e.stopPropagation(); this.dmode = !this.dmode; pal.hidden = !this.dmode; if (this.dmode) this.deselect(); paint(); };
+    pal.onclick = e => { e.stopPropagation(); const c = e.target.closest('[data-c]'), x = e.target.closest('[data-x]'); if (c) { S.settings.drawColor = c.dataset.c; persist(); paint(); } else if (x) this.clearDraw(); };
+    for (const ev of ['pointerdown', 'pointerup']) { btn.addEventListener(ev, e => e.stopPropagation()); pal.addEventListener(ev, e => e.stopPropagation()); }
+    paint();
   }
 
   /* --- ввод --- */
@@ -3318,8 +3694,17 @@ class Board {
     return ok;
   }
   down(e) {
-    if (e.button === 2 || !this.provider) return;
+    if (e.target.closest && e.target.closest('.dbtn,.dpal')) return;
+    if ((e.button === 2 || this.dmode) && (e.button === 2 || e.button === 0 || e.pointerType !== 'mouse')) {
+      if (!this.promo.hidden) return;
+      const sq = this.sqAt(e); if (!sq) return;
+      this.dr = { from: sq, to: sq, color: this.dcolor(e), id: e.pointerId };
+      try { this.el.setPointerCapture(e.pointerId); } catch (er) { }
+      this.renderDraw(); return;
+    }
+    if (!this.provider) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
+    this.clearDraw();
     if (!this.promo.hidden) return;
     Sound.unlock();
     const sq = this.sqAt(e); if (!sq) return;
@@ -3332,6 +3717,7 @@ class Board {
     } else { this.deselect(); if (p.onEmpty) p.onEmpty(sq); }
   }
   move(e) {
+    if (this.dr) { const q = this.sqAt(e); if (q && q !== this.dr.to) { this.dr.to = q; this.renderDraw(); } return; }
     const d = this.drag; if (!d) return;
     if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 5) {
       d.moved = true; const el = this.els.get(d.from); if (el) el.classList.add('drag');
@@ -3343,6 +3729,7 @@ class Board {
     }
   }
   up(e, cancel) {
+    if (this.dr) { this.endDraw(e, cancel); return; }
     const d = this.drag; if (!d) return; this.drag = null;
     const el = this.els.get(d.from);
     if (d.moved) {
@@ -3376,6 +3763,7 @@ const ICON = {
   play: '<svg class="f" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>',
   analysis: '<svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8" /></svg>',
   book: '<svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>',
+  friends: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5c.6-3.6 3-5.4 6.2-5.4s5.6 1.8 6.2 5.4"/><circle cx="17" cy="9.5" r="2.6"/><path d="M16.5 14.3c2.5 0 4.2 1.4 4.7 4.2"/></svg>',
   user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg>',
   look: '<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.3-1.2-1.4-1.2-2.7 0-1 .8-1.7 1.9-1.7H17a3.5 3.5 0 0 0 3.5-3.5C20.5 6.6 16.8 3.5 12 3.5z"/><circle cx="8" cy="11" r=".9"/><circle cx="11" cy="7.6" r=".9"/><circle cx="15.2" cy="8.4" r=".9"/></svg>',
   bullet: '<svg viewBox="0 0 24 24"><path d="M5 9h8c3 0 6 1.3 7 3-1 1.7-4 3-7 3H5z"/><path d="M9 9v6"/></svg>',
@@ -3554,6 +3942,7 @@ const Play = (() => {
     },
     attempt(from, to, o) { return userMove(from, to, o || {}); },
     cancelPremove() { clearPre(); },
+    hasPremove: () => !!(G && G.pre && G.pre.length),
   };
 
   const preArrows = () => G && G.pre.length ? G.pre.map(p => ({ from: p.from, to: p.to, color: '#e24646', opacity: .7, width: .13 })) : [];
@@ -3777,6 +4166,7 @@ const Play = (() => {
     }
     persist(); Cloud.saveRatings(); Unlock.check();
     Sound.play(g.aborted ? 'move' : score === 1 ? 'win' : score === 0 ? 'lose' : 'draw');
+    if (!g.aborted && score === 1) Confetti.burst();
     document.body.classList.remove('ingame');
     renderGamePanel(); renderBars(); updateClocks(); renderLobby();
     if (window.App) App.refreshRatings();
@@ -3944,6 +4334,7 @@ const Play = (() => {
         <button class="btn" data-act="resign">${ICON.flag}<span>${g.sans.length < 2 ? 'Отмена' : 'Сдаться'}</span></button>
         <button class="btn" data-act="flip">${ICON.flip}<span>Повернуть</span></button>
         ${g.net && g.sans.length >= 2 ? `<button class="btn" data-act="draw"><span>½ Ничья</span></button>` : ''}
+        ${g.net ? `<span class="reacts">${['👍', '♟', '😮', '😂', '🔥'].map(e => `<button class="rx" data-act="react" data-e="${e}">${e}</button>`).join('')}</span>` : ''}
         ${g.coach ? `<button class="btn" data-act="hint">${ICON.hint}<span>Подсказка</span></button><button class="btn" data-act="takeback">${ICON.undo}<span>Вернуть ход</span></button>` : ''}
       </div>`;
     } else {
@@ -3952,7 +4343,7 @@ const Play = (() => {
       mid = `<div class="result ${g.aborted ? '' : s === 1 ? 'win' : s === 0 ? 'loss' : 'draw'}">
         <div class="r-t">${title}</div><div class="r-s">${esc(g.reason)}${g.aborted ? '' : ' · ' + g.result}</div>
         ${g.rated && !g.aborted ? `<div class="r-elo"><span>${mode.name}</span><b>${g.ratingBefore} → ${g.ratingAfter}</b><em class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : ''}${d}</em></div>` : (!g.aborted ? '<div class="r-note">Партия без рейтинга: ваш рейтинг не изменился.</div>' : '')}
-        <div class="r-btn">${g.net ? '' : '<button class="btn primary" data-act="rematch">Реванш</button>'}<button class="btn" data-act="newgame">Новая партия</button>
+        <div class="r-btn"><button class="btn primary" data-act="rematch">${g.net ? (g.rmSent ? 'Ждём ответа…' : 'Реванш') : 'Реванш'}</button><button class="btn" data-act="newgame">Новая партия</button>
         ${g.aborted ? '' : '<button class="btn" data-act="review">' + ICON.coach + '<span>Разбор партии</span></button>'}</div></div>`;
     }
     const coach = g.coach ? `<div class="coachbox"><div class="coach-h">${ICON.coach}<b>Тренер</b></div><div class="coach-feed" id="coach-feed"></div></div>` : '';
@@ -4013,11 +4404,11 @@ const Play = (() => {
     conn.onData = o => netMsg(o); conn.onClose = () => netClosed();
     startGame({ color, net: { conn, mode, tc, name } });
   }
-  function netHost() {
+  function netHost(onCode) {
     if (G && !G.over) return toast('Сначала завершите текущую партию');
     netSt = { msg: 'Создаю комнату…' }; renderLobby();
     Net.host({
-      code: code => { netSt = { code, msg: 'Ждём друга. Отправьте ему этот код: он вводит его в поле «Код друга».' }; renderLobby(); },
+      code: code => { netSt = { code, msg: 'Ждём друга. Отправьте ему этот код: он вводит его в поле «Код друга».' }; renderLobby(); if (onCode) onCode(code, MODES[cfg().mode].name + ' ' + tcLabel(...cfg().tc)); },
       open: conn => {
         const c = cfg(), color = c.color === 'r' ? (Math.random() < .5 ? 'w' : 'b') : c.color; let started = false;
         conn.onData = o => { if (o.t === 'hello' && !started) { started = true; const mode = c.mode, tc = c.tc.slice(); conn.send({ t: 'start', hostColor: color, mode, tc, name: myName() }); netBegin(conn, color, mode, tc, cleanName(o.name)); } };
@@ -4026,9 +4417,9 @@ const Play = (() => {
       error: m => { netSt = { err: 1, msg: m }; renderLobby(); },
     });
   }
-  function netJoin() {
+  function netJoin(arg) {
     if (G && !G.over) return toast('Сначала завершите текущую партию');
-    const inp = $('#net-code'), code = Net.clean(inp && inp.value);
+    const inp = $('#net-code'), code = Net.clean(typeof arg === 'string' ? arg : inp && inp.value);
     netSt = { msg: 'Соединяюсь…' }; renderLobby();
     Net.join(code, {
       open: conn => {
@@ -4044,8 +4435,19 @@ const Play = (() => {
       error: m => { netSt = { err: 1, msg: m }; renderLobby(); },
     });
   }
+  function reactShow(e, mine) {
+    const b = document.querySelector('#board-play .board, #board-play'); if (!b) return;
+    const d = document.createElement('div'); d.className = 'rxfly' + (mine ? ' me' : ''); d.textContent = e; b.appendChild(d);
+    setTimeout(() => d.remove(), 1700); Sound.play('react');
+  }
   function netMsg(o) {
-    const g = G; if (!g || !g.net || g.over) return;
+    const g = G; if (!g || !g.net) return;
+    if (o.t === 'react') { if (['👍', '♟', '😮', '😂', '🔥'].includes(o.e)) reactShow(o.e, false); return; }
+    if (g.over && o.t === 'rematch') {
+      if (g.rmSent) return netRematch(g, true);
+      g.rmAsked = true; renderGamePanel(); toast('Соперник предлагает реванш'); return;
+    }
+    if (g.over) return;
     const sq = s => typeof s === 'string' && /^[a-h][1-8]$/.test(s);
     switch (o.t) {
       case 'move': {
@@ -4059,6 +4461,10 @@ const Play = (() => {
       case 'drawyes': if (g.drawSent) endGame('1/2-1/2', 'ничья по соглашению'); break;
       case 'drawno': g.drawSent = false; toast('Соперник отклонил ничью'); break;
     }
+  }
+  function netRematch(g, start) {
+    const conn = g.net.conn;
+    netBegin(conn, g.color === 'w' ? 'b' : 'w', g.net.mode, g.net.tc, g.net.name);
   }
   function netClosed() {
     const g = G; if (!g || !g.net || g.over) return;
@@ -4084,7 +4490,10 @@ const Play = (() => {
       case 'flip': board.flip(); renderBars(); if (G && G.coach) setEvalBar(null); break;
       case 'hint': hint(); break;
       case 'takeback': takeback(); break;
-      case 'rematch': { const prev = G; startGame({ color: prev.color === 'w' ? 'b' : 'w' }); break; }
+      case 'react': if (G && G.net && t.dataset.e) { G.net.conn.send({ t: 'react', e: t.dataset.e }); reactShow(t.dataset.e, true); } break;
+      case 'rematch': if (G && G.net) { if (G.over && !G.rmSent) { G.rmSent = true; G.net.conn.send({ t: 'rematch' }); if (G.rmAsked) netRematch(G, true); else { renderGamePanel(); toast('Предложение реванша отправлено'); } } break; }
+      // eslint-disable-next-line no-fallthrough
+      case 'rematch0': { const prev = G; startGame({ color: prev.color === 'w' ? 'b' : 'w' }); break; }
       case 'newgame': closeGame(); break;
       case 'review': if (G) App.openReview({ ...(S.profile.games[0] || {}), sans: G.sans, startFen: G.startFen }); break;
       case 'clearfen': startFen = null; startLabel = null; renderLobby(); break;
@@ -4104,6 +4513,8 @@ const Play = (() => {
     hasGame: () => !!G && !G.over,
     startFrom(fen, label) { if (G && !G.over) { toast('Сначала завершите текущую партию'); return false; } if (G) closeGame(); startFen = fen; startLabel = label; renderLobby(); return true; },
     refresh() { renderLobby(); renderBars(); },
+    hostInvite(cb) { netHost(cb); },
+    joinCode(code) { netJoin(code); },
     rebars() { renderBars(); },
     relayout() { if (board) board.layout(); },
   };
@@ -4584,10 +4995,10 @@ const Profile = (() => {
   function peak(rec) { return Math.max(...rec.hist); }
   function accountCard() {
     const a = S.profile.account, tot = Object.values(S.profile.ratings).reduce((s, r) => s + r.n, 0), aw = Cloud.award('me');
-    const st = Auth.on() ? 'Аккаунт Chezz: профиль и рейтинги хранятся в этом браузере' : 'Гостевой режим';
+    const st = Auth.on() ? 'Аккаунт Chezz: данные хранятся на сервере, вход с любого устройства' : 'Гостевой режим';
     return `<div class="acc-card" style="${a ? bannerCss(a.banner) : ''}">${avatarOfAcc(a, 'lg', aw && aw.frame)}
       <div class="acc-n"><b>${a ? esc(a.name) : 'Гость'}${badgesHtml(aw)}</b><span class="sub">${(() => { const [o, t] = Unlock.count(), n = Unlock.next(); return 'Украшения: ' + o + ' из ' + t + (n ? ' · следующее на ' + n + ' Эло' : ' · все открыты') + '<br>'; })()}${Auth.on() ? 'Почта: ' + esc(Auth.emailMasked()) + '<br>' : 'Вы играете гостем: войдите или создайте аккаунт<br>'}${st} · партий: ${tot}</span></div>
-      <div class="acc-btns">${Auth.on() ? '<button class="btn" data-a="account">Изменить</button><button class="btn" data-a="pw">Пароль</button><button class="btn" data-a="export">Сохранить в файл</button><button class="btn" data-a="logout">Выйти</button>' : '<button class="btn primary" data-a="login">Войти</button><button class="btn" data-a="signup">Создать аккаунт</button>'}</div></div>${Cloud.isOwner() ? adminPanel() : ''}`;
+      <div class="acc-btns">${Auth.on() ? '<button class="btn" data-a="account">Изменить</button><button class="btn" data-a="pw">Пароль</button><button class="btn" data-a="logout">Выйти</button>' : '<button class="btn primary" data-a="login">Войти</button><button class="btn" data-a="signup">Создать аккаунт</button>'}</div></div>${Cloud.isOwner() ? adminPanel() : ''}`;
   }
   /* ----- панель владельца: поиск игроков, награды, рейтинг, баны (запись разрешена правилами базы только владельцу) ----- */
   let awTarget = null, awDraft = null, q = '', qb = '', qr = '';
@@ -4670,18 +5081,18 @@ const Profile = (() => {
       <h2 class="sec">Последние партии</h2><div class="glist">${rows}</div>
       <p class="fine">Локальные данные хранятся в этом браузере; если очистить данные сайта, они пропадут. Облачный аккаунт (при входе через claude.ai) сохраняет профиль и рейтинги в базе сайта.</p></div>`;
   }
+  let srT = null; const srch = v => { clearTimeout(srT); srT = setTimeout(() => Cloud.search(v), 350); };
   function mount() {
     root = $('#s-profile'); render();
     root.addEventListener('input', e => {
       if (e.target.id === 'aw-text') cur().label.t = e.target.value.slice(0, 20);
-      else if (e.target.id === 'pl-q') { q = e.target.value; $('#pl-list').innerHTML = listHtml(); }
-      else if (e.target.id === 'rt-q') { qr = e.target.value; $('#rt-list').innerHTML = ratingRows(); }
-      else if (e.target.id === 'ban-q') { qb = e.target.value; $('#ban-list').innerHTML = banRows(); }
+      else if (e.target.id === 'pl-q') { q = e.target.value; $('#pl-list').innerHTML = listHtml(); srch(q); }
+      else if (e.target.id === 'rt-q') { qr = e.target.value; $('#rt-list').innerHTML = ratingRows(); srch(qr); }
+      else if (e.target.id === 'ban-q') { qb = e.target.value; $('#ban-list').innerHTML = banRows(); srch(qb); }
     });
     Cloud.onChange(() => { const f = document.activeElement; if (f && (f.id === 'aw-text' || f.id === 'pl-q' || f.id === 'ban-q' || f.id === 'rt-q' || f.dataset && (f.dataset.rt || f.dataset.reason !== undefined))) return; if (root.closest('.screen.active')) render(); Play.rebars(); });
     root.addEventListener('click', e => {
       if (e.target.closest('[data-a="account"]')) return App.accountModal();
-      if (e.target.closest('[data-a="export"]')) { const t = Auth.exportAccount(); if (!t) return; try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = 'chezz-account.json'; document.body.appendChild(a); a.click(); a.remove(); toast('Файл аккаунта сохранён. Храните его в тайне: в нём хеш вашего пароля'); } catch (er) { toast('Не удалось сохранить файл'); } return; }
       if (e.target.closest('[data-a="login"]')) return App.authModal('in');
       if (e.target.closest('[data-a="signup"]')) return App.authModal('up');
       if (e.target.closest('[data-a="pw"]')) return App.modal({ title: 'Смена пароля', html: '<label class="fld"><span>Старый пароль</span><input id="pw-o" type="password" autocomplete="current-password"></label><label class="fld"><span>Новый пароль (от 8 символов)</span><input id="pw-n" type="password" autocomplete="new-password"></label>', actions: [{ label: 'Отмена' }, { label: 'Сменить', primary: true, keep: true, fn: async () => { const r = await Auth.changePassword($('#pw-o').value, $('#pw-n').value); if (!r.ok) return toast(r.error); App.closeModal(); toast('Пароль изменён'); } }] });
@@ -4727,7 +5138,7 @@ function applyTheme() {
 
 const Look = (() => {
   let root, board;
-  const set = (k, v) => { S.settings[k] = v; persist(); applyTheme(); render(true); };
+  const set = (k, v) => { S.settings[k] = v; persist(); applyTheme(); render(true); if (k === 'sfx') { Sound.preload(v); setTimeout(() => { Sound.play('capture'); setTimeout(() => Sound.play('move'), 260); }, 120); } };
 
   function mount() {
     root = $('#s-look');
@@ -4772,10 +5183,13 @@ const Look = (() => {
         ${sw('Автоматически в ферзя', 'autoQueen', 'Без окна выбора фигуры при превращении')}
         ${sw('Скруглённая доска', 'rounded')}
         ${sw('Звуки', 'sound')}
+        <div class="rowline col"><span class="lbl">Набор звуков</span><div class="seg wrap">${[['wood', 'Дерево'], ['futuristic', 'Футуристик'], ['nes', '8-бит'], ['piano', 'Пианино'], ['sfx', 'Эффекты']].map(([k, n]) => `<button class="${(s.sfx || 'wood') === k ? 'on' : ''}" data-set="sfx" data-v="${k}">${n}</button>`).join('')}</div></div>
+        ${sw('Конфетти за победу', 'confetti')}
         <div class="rowline"><span class="lbl">Анимация</span><div class="seg">${[['off', 'Нет'], ['fast', 'Быстро'], ['normal', 'Обычно'], ['slow', 'Плавно']].map(([k, n]) => `<button class="${s.anim === k ? 'on' : ''}" data-set="anim" data-v="${k}">${n}</button>`).join('')}</div></div>
         <div class="rowline col"><div class="lbl-r"><span class="lbl">Размер фигур</span><b id="ps-v">${s.pscale}%</b></div><input type="range" id="pscale" min="70" max="120" step="2" value="${s.pscale}"></div>
       </div>
       <details class="credits"><summary>Авторы наборов фигур</summary><ul>${PIECES.map(x => `<li><b>${x.name}</b> — ${x.u && x.u.startsWith('https://') ? `<a href="${x.u}" target="_blank" rel="noopener noreferrer">${x.by}</a>` : x.by}, ${x.lic}</li>`).join('')}<li><b>Флаги ботов</b> — <a href="https://github.com/HatScripts/circle-flags" target="_blank" rel="noopener noreferrer">HatScripts / circle-flags</a>, MIT</li></ul>
+        <p class="fine">Звуки «Футуристик», «8-бит», «Пианино», «Эффекты» — Enigmahack, из коллекции Lichess (лицензия AGPLv3+). Звук «Дерево» синтезируется прямо в браузере.</p>
         <p class="fine">«Кошки» и «Зверята» нарисованы специально для Chezz. Остальные наборы взяты из открытой коллекции Lichess. Движок: Stockfish 19 (GPLv3) в сборке stockfish.js. Правила: chess.js.</p></details>`;
     // превью фигур
     for (const x of PIECES) {
@@ -4804,9 +5218,9 @@ const Look = (() => {
 const App = (() => {
   const SCREENS = [
     ['play', 'Играть', ICON.play], ['analysis', 'Анализ', ICON.analysis], ['openings', 'Дебюты', ICON.book],
-    ['profile', 'Профиль', ICON.user], ['look', 'Вид', ICON.look],
+    ['friends', 'Друзья', ICON.friends], ['profile', 'Профиль', ICON.user], ['look', 'Вид', ICON.look],
   ];
-  const mods = { play: Play, analysis: Analysis, openings: OpeningsScreen, profile: Profile, look: Look };
+  const mods = { play: Play, analysis: Analysis, openings: OpeningsScreen, friends: FriendsScreen, profile: Profile, look: Look };
   let current = null;
 
   function go(name) {
@@ -4822,6 +5236,7 @@ const App = (() => {
     $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.s === name));
     const m = mods[name];
     if (name === 'profile') Profile.render();
+    if (name === 'friends') FriendsScreen.show();
     requestAnimationFrame(() => { if (m.relayout) m.relayout(); if (m.show) m.show(); });
   }
 
@@ -4920,45 +5335,47 @@ const App = (() => {
       title: reg ? 'Создать аккаунт Chezz' : 'Вход в Chezz',
       html: `<div class="chips" id="au-tabs"><button type="button" class="chip ${reg ? '' : 'on'}" data-t="in">Вход</button><button type="button" class="chip ${reg ? 'on' : ''}" data-t="up">Регистрация</button></div>
         ${reg ? '<label class="fld"><span>Имя (видно другим)</span><input id="au-name" maxlength="16" autocomplete="username" placeholder="Например, Алекс"></label>' : ''}
-        <label class="fld"><span>${reg ? 'Почта' : 'Почта или имя'}</span><input id="au-id" ${reg ? 'type="email"' : ''} autocomplete="${reg ? 'email' : 'username'}" autocapitalize="off" placeholder="${reg ? 'you@example.com' : 'почта или имя'}"></label>
+        <label class="fld"><span>Почта</span><input id="au-id" type="email" autocomplete="email" autocapitalize="off" placeholder="you@example.com"></label>
         <label class="fld"><span>Пароль${reg ? ' (от 8 символов)' : ''}</span><input id="au-pw" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}"></label>
-        ${reg ? '<label class="fld"><span>Повторите пароль</span><input id="au-pw2" type="password" autocomplete="new-password"></label>' : ''}
+        ${reg ? '<label class="fld"><span>Повторите пароль</span><input id="au-pw2" type="password" autocomplete="new-password"></label>' : '<button type="button" class="linkbtn" id="au-forgot">Забыли пароль?</button>'}
         <p class="hint" id="au-err" style="color:#ff8f8f"></p>
-        <div class="au-imp"><label class="btn small">📂 Перенести аккаунт из файла<input type="file" id="au-imp" accept=".json,application/json" hidden></label><span class="hint">Файл можно сохранить в профиле на другом устройстве.</span></div>
-        <p class="hint">На одну почту — один аккаунт. Пароль хранится только как хеш (PBKDF2) в этом браузере; восстановить забытый пароль нельзя.</p>`,
+        <p class="hint">Аккаунт хранится на сервере: войти можно с любого устройства. На одну почту один аккаунт. Пароль защищён и в самом сайте не хранится. <span id="au-srv"></span></p>`,
       actions: [{ label: 'Играть гостем' }, { label: reg ? 'Создать' : 'Войти', primary: true, keep: true, fn: submit }],
       onOpen() {
         $('#au-tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) authModal(b.dataset.t); };
-        $('#au-imp').onchange = e => {
-          const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader();
-          rd.onload = () => { const r = Auth.importAccount(String(rd.result)); const er = $('#au-err');
-            if (!r.ok) { er.style.color = '#ff8f8f'; er.textContent = r.error; return; }
-            if (reg) { authModal('in'); setTimeout(() => { const i = $('#au-id'); if (i) i.value = r.email; const x = $('#au-err'); x.style.color = '#8fe3a8'; x.textContent = 'Аккаунт «' + r.name + '» загружен. Введите его пароль и нажмите «Войти».'; }, 30); }
-            else { $('#au-id').value = r.email; er.style.color = '#8fe3a8'; er.textContent = 'Аккаунт «' + r.name + '» загружен. Введите его пароль и нажмите «Войти».'; } };
-          rd.readAsText(f);
-        };
         $('#modal').onkeydown = e => { if (e.key === 'Enter') submit(); };
+        const fg = $('#au-forgot'); if (fg) fg.onclick = async () => {
+          const er = $('#au-err'), em = $('#au-id').value; er.style.color = '#ff8f8f'; er.textContent = 'Отправляю письмо…';
+          const r = await Auth.recover(em); if (!r.ok) { er.textContent = r.error; return; }
+          er.style.color = '#8fe3a8'; er.textContent = 'Если аккаунт с такой почтой есть, мы отправили письмо со ссылкой для нового пароля.';
+        };
+        Auth.status().then(s => { const el = $('#au-srv'); if (el) { el.textContent = s.ok ? 'Сервер аккаунтов: на связи ✓' : 'Сервер аккаунтов сейчас недоступен ✗'; el.style.color = s.ok ? '#8fe3a8' : '#ff8f8f'; } });
         setTimeout(() => { const i = $(reg ? '#au-name' : '#au-id'); if (i) i.focus(); }, 50);
       },
     });
     let busy = false;
     async function submit() {
-      if (busy) return; const er = $('#au-err'); er.textContent = '';
+      if (busy) return; const er = $('#au-err'); er.style.color = '#ff8f8f'; er.textContent = '';
       const id = $('#au-id').value, pw = $('#au-pw').value;
       if (reg && pw !== $('#au-pw2').value) { er.textContent = 'Пароли не совпадают'; return; }
-      busy = true; er.textContent = 'Проверяю…';
+      busy = true; er.style.color = '#c5cde3'; er.textContent = 'Подождите…';
       const r = reg ? await Auth.register($('#au-name').value, id, pw) : await Auth.login(id, pw);
       busy = false;
-      if (!r.ok) { er.textContent = r.error; return; }
-      closeModal(); Play.refresh(); Profile.render(); Unlock.check();
-      if (reg) accountModal(true); else { toast('С возвращением, ' + S.profile.account.name + '!'); if (Cloud.isBanned()) bannedModal(); }
+      if (!r.ok) { er.style.color = '#ff8f8f'; er.textContent = r.error; return; }
+      if (r.confirm) { er.style.color = '#8fe3a8'; er.textContent = 'Почти готово! Мы отправили письмо на ' + id + '. Откройте его, подтвердите почту и затем войдите.'; return; }
+      closeModal(); Play.refresh(); Profile.render(); Unlock.check(); Friends.render();
+      if (reg) accountModal(true); else { toast('С возвращением, ' + ((S.profile.account || {}).name || '') + '!'); if (Cloud.isBanned()) bannedModal(); }
     }
+  }
+  function newPasswordModal() {
+    modal({ title: 'Новый пароль', html: '<p class="sub">Придумайте новый пароль для аккаунта.</p><label class="fld"><span>Новый пароль (от 8 символов)</span><input id="np-pw" type="password" autocomplete="new-password"></label><p class="hint" id="np-err" style="color:#ff8f8f"></p>',
+      actions: [{ label: 'Позже' }, { label: 'Сохранить', primary: true, keep: true, fn: async () => { const r = await Auth.setNewPassword($('#np-pw').value); if (!r.ok) { $('#np-err').textContent = r.error; return; } closeModal(); toast('Пароль изменён'); } }] });
   }
   function bannedModal() {
     modal({ title: 'Аккаунт заблокирован', html: `<p>Владелец сайта закрыл вам доступ к играм.${Cloud.banReason() ? ' Причина: <b>' + esc(Cloud.banReason()) + '</b>.' : ''}</p><p class="sub">Анализ, дебюты и настройки остаются доступными.</p>`, actions: [{ label: 'Понятно', primary: true }] });
   }
-  function logout() {
-    Auth.logout(); Play.refresh(); Profile.render(); authModal();
+  async function logout() {
+    await Auth.logout(); Play.refresh(); Profile.render(); Friends.render(); authModal();
   }
 
   function init() {
@@ -4974,8 +5391,18 @@ const App = (() => {
       const m = mods[current]; if (m && m.key && m.key(e)) e.preventDefault();
     });
     show(location.hash.slice(1) || 'play');
-    Cloud.init().then(() => { Play.refresh(); if (current === 'profile') Profile.render(); if (Cloud.isBanned()) bannedModal(); });
-    if (!Auth.on() && !sessionStorage.getItem('chezz-guest')) { try { sessionStorage.setItem('chezz-guest', '1'); } catch (e) { } authModal(Auth.count() ? 'in' : 'up'); }
+    (async () => {
+      const red = await Auth.handleRedirect().catch(() => null);
+      await Auth.init().catch(() => { });
+      let banShown = false; Cloud.onChange(() => { if (Cloud.isBanned() && !banShown) { banShown = true; bannedModal(); } else if (!Cloud.isBanned()) banShown = false; });
+      Cloud.init(); Friends.start();
+      Play.refresh(); if (current === 'profile') Profile.render(); Friends.render();
+      if (Cloud.isBanned()) bannedModal();
+      if (red === 'recovery') newPasswordModal();
+      else if (red === 'signed') toast('Почта подтверждена, вы вошли в аккаунт');
+      else if (!Auth.on() && !sessionStorage.getItem('chezz-guest')) { try { sessionStorage.setItem('chezz-guest', '1'); } catch (e) { } let had = false; try { had = !!localStorage.getItem('chezz-had-account'); } catch (e) { } authModal(had ? 'in' : 'up'); }
+    })();
+    Sound.preload(S.settings.sfx);
     setTimeout(() => { Engines.bot.start(); }, 250);   // двигатель грузится в фоне
   }
 
